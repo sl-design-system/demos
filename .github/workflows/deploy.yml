@@ -39,6 +39,13 @@ jobs:
       group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', matrix.app, github.event.pull_request.number) || format('{0}-{1}', matrix.app, github.ref) }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
+      # Non-PR runs deploy to the production branches, so only allow main there.
+      - name: Only deploy main to production
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Manual runs deploy to production and must use the main branch, not '${{ github.ref }}'."
+          exit 1
+
       - uses: actions/checkout@v6
 
       - uses: actions/setup-node@v6
@@ -96,7 +103,33 @@ jobs:
           aws amplify start-deployment \
             --app-id "$APP_ID" \
             --branch-name "$BRANCH" \
-            --job-id "$JOB_ID"
+            --job-id "$JOB_ID" >/dev/null
+
+          # start-deployment only starts the job; wait until it is published.
+          for _ in $(seq 1 60); do
+            STATUS=$(aws amplify get-job \
+              --app-id "$APP_ID" \
+              --branch-name "$BRANCH" \
+              --job-id "$JOB_ID" \
+              --query 'job.summary.status' \
+              --output text)
+
+            case "$STATUS" in
+              SUCCEED)
+                echo "Deployment $JOB_ID to '$BRANCH' succeeded."
+                exit 0
+                ;;
+              FAILED|CANCELLED)
+                echo "::error::Deployment $JOB_ID to '$BRANCH' ended with status $STATUS."
+                exit 1
+                ;;
+            esac
+
+            sleep 10
+          done
+
+          echo "::error::Timed out waiting for deployment $JOB_ID to '$BRANCH' (last status: $STATUS)."
+          exit 1
 
   comment:
     if: always() && github.event_name == 'pull_request'
