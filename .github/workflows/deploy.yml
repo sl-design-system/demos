@@ -1,0 +1,188 @@
+name: Deploy
+
+# Deploys each demo app to its own branch of the "demos" AWS Amplify app, so
+# every app is served from the root of its own subdomain:
+#   - push to main:  angular, lit, svelte, vue
+#   - pull request:  angular-<PR>, lit-<PR>, svelte-<PR>, vue-<PR>
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+env:
+  SLDS_PACKAGES_AUTH_TOKEN: ${{ secrets.SLDS_PACKAGES_AUTH_TOKEN }}
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy ${{ matrix.app }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [angular, lit, svelte, vue]
+    # Shares its group with the cleanup job in preview-cleanup.yml, so closing
+    # a PR cancels a preview deploy that is still running.
+    concurrency:
+      group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', matrix.app, github.event.pull_request.number) || format('{0}-{1}', matrix.app, github.ref) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      # Non-PR runs deploy to the production branches, so only allow main there.
+      - name: Only deploy main to production
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Manual runs deploy to production and must use the main branch, not '${{ github.ref }}'."
+          exit 1
+
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.1'
+
+      - run: corepack enable
+
+      - run: yarn install
+
+      - run: yarn workspace ${{ matrix.app }}-demo build
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          audience: sts.amazonaws.com
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+
+      - name: Set branch name
+        id: branch
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "name=${{ matrix.app }}-${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ matrix.app }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure Amplify branch exists
+        env:
+          APP_ID: ${{ secrets.AWS_AMPLIFY_APP_ID_DEMOS }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          if aws amplify get-branch --app-id "$APP_ID" --branch-name "$BRANCH" >/dev/null 2>&1; then
+            echo "Amplify branch '$BRANCH' already exists."
+          else
+            aws amplify create-branch --app-id "$APP_ID" --branch-name "$BRANCH"
+          fi
+
+      - name: Deploy to AWS Amplify
+        env:
+          APP_ID: ${{ secrets.AWS_AMPLIFY_APP_ID_DEMOS }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          DEPLOYMENT=$(aws amplify create-deployment \
+            --app-id "$APP_ID" \
+            --branch-name "$BRANCH" \
+            --output json)
+
+          JOB_ID=$(echo "$DEPLOYMENT" | jq -r '.jobId')
+          ZIP_URL=$(echo "$DEPLOYMENT" | jq -r '.zipUploadUrl')
+
+          (cd apps/${{ matrix.app }}-demo/dist && zip -qr "$GITHUB_WORKSPACE/deployment.zip" .)
+          curl -sSf -T deployment.zip "$ZIP_URL"
+
+          aws amplify start-deployment \
+            --app-id "$APP_ID" \
+            --branch-name "$BRANCH" \
+            --job-id "$JOB_ID" >/dev/null
+
+          # start-deployment only starts the job; wait until it is published.
+          for _ in $(seq 1 60); do
+            STATUS=$(aws amplify get-job \
+              --app-id "$APP_ID" \
+              --branch-name "$BRANCH" \
+              --job-id "$JOB_ID" \
+              --query 'job.summary.status' \
+              --output text)
+
+            case "$STATUS" in
+              SUCCEED)
+                echo "Deployment $JOB_ID to '$BRANCH' succeeded."
+                exit 0
+                ;;
+              FAILED|CANCELLED)
+                echo "::error::Deployment $JOB_ID to '$BRANCH' ended with status $STATUS."
+                exit 1
+                ;;
+            esac
+
+            sleep 10
+          done
+
+          echo "::error::Timed out waiting for deployment $JOB_ID to '$BRANCH' (last status: $STATUS)."
+          exit 1
+
+  comment:
+    if: always() && github.event_name == 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-latest
+    name: Comment preview links
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          audience: sts.amazonaws.com
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+
+      - name: Build comment body
+        id: comment
+        env:
+          APP_ID: ${{ secrets.AWS_AMPLIFY_APP_ID_DEMOS }}
+          PR: ${{ github.event.pull_request.number }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          DEFAULT_DOMAIN=$(aws amplify get-app --app-id "$APP_ID" --query 'app.defaultDomain' --output text)
+
+          BODY="### 🕸 Preview deploys"
+          for APP in angular lit svelte vue; do
+            # Branches that don't exist yet failed their first deploy.
+            if aws amplify get-branch --app-id "$APP_ID" --branch-name "$APP-$PR" >/dev/null 2>&1; then
+              BODY="$BODY
+          - **${APP^}:** https://$APP-$PR.$DEFAULT_DOMAIN"
+            fi
+          done
+
+          if [ "$DEPLOY_RESULT" != "success" ]; then
+            BODY="$BODY
+
+          ⚠️ Not all deploys succeeded, see the workflow run for details."
+          fi
+
+          {
+            echo "body<<EOF"
+            echo "$BODY"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/find-comment@v3
+        id: fc
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '### 🕸 Preview deploys'
+
+      - uses: peter-evans/create-or-update-comment@v4
+        with:
+          comment-id: ${{ steps.fc.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body: ${{ steps.comment.outputs.body }}
+          edit-mode: replace
