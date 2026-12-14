@@ -12,6 +12,7 @@ import { InfotipDemo } from './demos/infotip/infotip-demo.js';
 import { InlineMessageDemo } from './demos/inline-message/inline-message-demo.js';
 import { MenuDemo } from './demos/menu/menu-demo.js';
 import { MessageDialogDemo } from './demos/message-dialog/message-dialog-demo.js';
+import { NotificationDemo } from './demos/notification/notification-demo.js';
 import { NumberFieldDemo } from './demos/number-field/number-field-demo.js';
 import { PaginatorDemo } from './demos/paginator/paginator-demo.js';
 import { PopoverDemo } from './demos/popover/popover-demo.js';
@@ -75,6 +76,7 @@ export const catalog: CatalogGroup[] = [
         page: InlineMessageDemo,
       },
       { slug: 'callout', name: 'Callout', page: CalloutDemo },
+      { slug: 'notification', name: 'Notification', page: NotificationDemo },
       { slug: 'dialog', name: 'Dialog', page: DialogDemo },
       {
         slug: 'message-dialog',

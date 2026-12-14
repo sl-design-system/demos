@@ -1948,6 +1948,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@capacitor/local-notifications@npm:^8.0.0":
+  version: 8.3.1
+  resolution: "@capacitor/local-notifications@npm:8.3.1"
+  peerDependencies:
+    "@capacitor/core": ">=8.0.0"
+  checksum: 10c0/75d6ebaa650131674b11ab7b038779e47ac33975d28a0a615a49d4b80ff01f1c972582b8037d048c07a2779df24b7785c362a0c5cc7d32ce0356159267c6b8b4
+  languageName: node
+  linkType: hard
+
 "@capacitor/splash-screen@npm:^8.0.2":
   version: 8.0.2
   resolution: "@capacitor/splash-screen@npm:8.0.2"
@@ -5223,6 +5232,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sl-design-system/badge@npm:^1.1.7":
+  version: 1.1.7
+  resolution: "@sl-design-system/badge@npm:1.1.7::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fbadge%2F1.1.7%2F6c23843b691afecb79fb132bce34a58a59c07d2d"
+  peerDependencies:
+    lit: ^3.1.4
+  checksum: 10c0/d2e28d71080a1287e297e9f49f47933a494aefebb896a8f04c105ba383e0c6906bf3b80a7a947d07248018eca3557d975f8f2e57cea202ff653d77329309f6b7
+  languageName: node
+  linkType: hard
+
 "@sl-design-system/breadcrumbs@npm:^1.3.2":
   version: 1.3.2
   resolution: "@sl-design-system/breadcrumbs@npm:1.3.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fbreadcrumbs%2F1.3.2%2F73155cbfaea3746d7d5f430a9d53714e67ae2a82"
@@ -5364,20 +5382,37 @@ __metadata:
   linkType: hard
 
 "@sl-design-system/dialog@npm:^2.1.4":
-  version: 2.1.4
-  resolution: "@sl-design-system/dialog@npm:2.1.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fdialog%2F2.1.4%2F72ed302e3749900d2d950a13429dc2684d291339"
+  version: 2.2.0
+  resolution: "@sl-design-system/dialog@npm:2.2.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fdialog%2F2.2.0%2Ff0aaa3df6d75571b68ab7e1f1e8b1c1cf4172912"
   dependencies:
+    "@sl-design-system/announcer": "npm:^0.1.3"
     "@sl-design-system/button": "npm:^2.3.1"
     "@sl-design-system/button-bar": "npm:^1.6.1"
     "@sl-design-system/icon": "npm:^1.4.5"
-    "@sl-design-system/shared": "npm:^0.14.1"
+    "@sl-design-system/shared": "npm:^0.14.2"
   peerDependencies:
     "@lit/localize": ^0.12.1
     "@open-wc/scoped-elements": ^3.0.10
     lit: ^3.1.4
-  checksum: 10c0/d8e0b96a52efe2654191d8a6bb2e355795f6c5368a23187dfc992c6a8cfa17a39714858c8c685906965749dd939b2c28c51b9b1ae12df5b1b947f9b561178c29
+  checksum: 10c0/3eac561af905ae9e312d12d47ac4becb765691f02ef94c5a58b4995ceef7456fcae9767557c8d985e5683be52f7b2506d6f0383aa1a649023418006325055caf
   languageName: node
   linkType: hard
+
+"@sl-design-system/dialog@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/dialog::locator=demos-monorepo%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@sl-design-system/dialog@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/dialog::locator=demos-monorepo%40workspace%3A."
+  dependencies:
+    "@sl-design-system/announcer": "npm:^0.1.3"
+    "@sl-design-system/button": "npm:^2.3.1"
+    "@sl-design-system/button-bar": "npm:^1.6.1"
+    "@sl-design-system/icon": "npm:^1.4.5"
+    "@sl-design-system/shared": "npm:^0.14.2"
+  peerDependencies:
+    "@lit/localize": ^0.12.1
+    "@open-wc/scoped-elements": ^3.0.10
+    lit: ^3.1.4
+  languageName: node
+  linkType: soft
 
 "@sl-design-system/form@npm:^1.5.1, @sl-design-system/form@npm:^1.6.0, @sl-design-system/form@npm:^1.7.0":
   version: 1.7.0
@@ -5526,6 +5561,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sl-design-system/notification@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/notification::locator=demos-monorepo%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@sl-design-system/notification@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/notification::locator=demos-monorepo%40workspace%3A."
+  dependencies:
+    "@sl-design-system/announcer": "npm:^0.1.3"
+    "@sl-design-system/badge": "npm:^1.1.7"
+    "@sl-design-system/button": "npm:^2.3.2"
+    "@sl-design-system/icon": "npm:^1.4.6"
+    "@sl-design-system/relative-time": "npm:^0.0.0"
+    "@sl-design-system/shared": "npm:^0.14.2"
+  peerDependencies:
+    "@lit/localize": ^0.12.1
+    "@open-wc/scoped-elements": ^3.0.10
+    lit: ^3.1.4
+  languageName: node
+  linkType: soft
+
 "@sl-design-system/number-field@npm:^0.2.2":
   version: 0.2.2
   resolution: "@sl-design-system/number-field@npm:0.2.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fnumber-field%2F0.2.2%2Fa9a94cb8bb4154c55e1ae6b7b19c2f7bae0a50e9"
@@ -5595,6 +5647,16 @@ __metadata:
   checksum: 10c0/7d2ea8252f491a3238748f101dc260969b4c4238bdbc73f31ef4cfcfd89ed8b51a0b1b09220cd49b6faf417d4c557529858b3f8f25f869a253ba7dd4dd4655f9
   languageName: node
   linkType: hard
+
+"@sl-design-system/relative-time@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/relative-time::locator=demos-monorepo%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@sl-design-system/relative-time@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/relative-time::locator=demos-monorepo%40workspace%3A."
+  dependencies:
+    "@sl-design-system/shared": "npm:^0.14.2"
+  peerDependencies:
+    lit: ^3.1.4
+  languageName: node
+  linkType: soft
 
 "@sl-design-system/rolldown-plugin-css-sheet@npm:^0.0.2":
   version: 0.0.2
@@ -7660,6 +7722,7 @@ __metadata:
     "@capacitor/haptics": "npm:^8.0.2"
     "@capacitor/ios": "npm:^8.6.2"
     "@capacitor/keyboard": "npm:^8.0.6"
+    "@capacitor/local-notifications": "npm:^8.0.0"
     "@capacitor/splash-screen": "npm:^8.0.2"
     "@capgo/capacitor-native-navigation": "npm:^8.16.4"
     "@open-wc/scoped-elements": "npm:^3.0.10"
@@ -8350,7 +8413,7 @@ __metadata:
     "@sl-design-system/accordion": "npm:^1.2.10"
     "@sl-design-system/angular": "npm:^5.0.1"
     "@sl-design-system/avatar": "npm:^1.3.2"
-    "@sl-design-system/badge": "npm:^1.1.6"
+    "@sl-design-system/badge": "npm:^1.1.7"
     "@sl-design-system/breadcrumbs": "npm:^1.3.2"
     "@sl-design-system/button": "npm:^2.3.2"
     "@sl-design-system/button-bar": "npm:^1.6.1"
@@ -8361,7 +8424,7 @@ __metadata:
     "@sl-design-system/combobox": "npm:^0.3.2"
     "@sl-design-system/data-source": "npm:^0.4.5"
     "@sl-design-system/date-field": "npm:^0.4.0"
-    "@sl-design-system/dialog": "npm:^2.1.4"
+    "@sl-design-system/dialog": "portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/dialog"
     "@sl-design-system/form": "npm:^1.7.0"
     "@sl-design-system/icon": "npm:^1.4.6"
     "@sl-design-system/infotip": "npm:^0.1.2"
@@ -8369,15 +8432,17 @@ __metadata:
     "@sl-design-system/listbox": "npm:^0.2.3"
     "@sl-design-system/menu": "npm:^1.1.0"
     "@sl-design-system/message-dialog": "npm:^1.1.7"
+    "@sl-design-system/notification": "portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/notification"
     "@sl-design-system/number-field": "npm:^0.2.2"
     "@sl-design-system/paginator": "npm:^0.2.11"
     "@sl-design-system/panel": "npm:^0.3.11"
     "@sl-design-system/popover": "npm:^1.2.10"
     "@sl-design-system/radio-group": "npm:^1.3.2"
+    "@sl-design-system/relative-time": "portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/merge-main-pr-3907-247e8c/packages/components/relative-time"
     "@sl-design-system/sanoma-learning": "npm:^2.0.0"
     "@sl-design-system/search-field": "npm:^1.0.2"
     "@sl-design-system/select": "npm:^2.4.2"
-    "@sl-design-system/shared": "npm:^0.14.1"
+    "@sl-design-system/shared": "npm:^0.14.2"
     "@sl-design-system/switch": "npm:^2.1.0"
     "@sl-design-system/tabs": "npm:^1.2.12"
     "@sl-design-system/tag": "npm:^1.0.1"

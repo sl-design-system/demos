@@ -4,6 +4,7 @@ import {
 } from '@open-wc/scoped-elements/lit-element.js';
 import { Button } from '@sl-design-system/button';
 import { Icon } from '@sl-design-system/icon';
+import { NotificationButton } from '@sl-design-system/notification';
 import {
   html,
   LitElement,
@@ -44,6 +45,13 @@ import {
 import { TabBar, type TabSelectEvent } from './tab-bar/tab-bar.js';
 import styles from './app.css' with { type: 'css' };
 
+/**
+ * `<sl-notification-button>` is also defined globally (the notification stack
+ * is appended to the document body), and a constructor can only be defined
+ * once, so the header scopes a subclass.
+ */
+class HeaderNotificationButton extends NotificationButton {}
+
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Android's back affordance is an arrow; iOS (and the default look) uses a chevron. */
@@ -76,6 +84,7 @@ export class App extends ScopedElementsMixin(LitElement) {
     'page-showcase': ShowcasePage,
     'sl-button': Button,
     'sl-icon': Icon,
+    'sl-notification-button': HeaderNotificationButton,
   };
 
   static override styles = styles;
@@ -196,6 +205,7 @@ export class App extends ScopedElementsMixin(LitElement) {
             : nothing
         }
         <h1 part="title">${screen.title}</h1>
+        <sl-notification-button class="notifications"></sl-notification-button>
       </header>
       <!-- tabindex: keyboard users must be able to scroll pages without focusable content. -->
       <main

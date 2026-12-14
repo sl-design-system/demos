@@ -1,0 +1,5 @@
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-size-100);
+}

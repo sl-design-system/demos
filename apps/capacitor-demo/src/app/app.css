@@ -34,6 +34,11 @@
   white-space: nowrap;
 }
 
+/* The bell sits at the end of the header, pulled into the gutter like the back button. */
+.notifications {
+  margin-inline: auto calc(-1 * var(--sl-size-100));
+}
+
 /* Pull the back button into the gutter so its icon lines up with the content. */
 .back {
   margin-inline-start: calc(-1 * var(--sl-size-100));
