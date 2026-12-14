@@ -83,7 +83,7 @@ It also causes a contrast failure: the select placeholder on its hover backgroun
 
 On small screens `sl-dialog` becomes a bottom sheet (a nice touch), but it adds no `env(safe-area-inset-bottom)` padding. On iPhones without a home button the bottom action sits on top of the home indicator. The close button also sits flush against the right edge of the screen.
 
-**See it:** Components → Dialog → "Write a note" on an iPhone simulator.
+**See it:** Components → Dialog → "Report absence" on an iPhone simulator.
 
 **Suggested fix:** add `padding-block-end: max(<current padding>, env(safe-area-inset-bottom))` to the sheet, and inline padding (`env(safe-area-inset-right)`) around the header actions.
 

@@ -1,5 +1,30 @@
-.form {
-  display: flex;
-  flex-direction: column;
+/*
+ * The labels of the Report absence actions change with the screen width.
+ * Labels are only hidden, never shown again with `display: revert`: that would
+ * undo the icon's own display. Hidden labels leave the accessibility tree, so
+ * a screen reader only reads the label you see.
+ */
+@media (width > 600px) {
+  .label-icon,
+  .label-short {
+    display: none;
+  }
+}
+
+@media (width <= 600px) {
+  .label-text,
+  .label-long {
+    display: none;
+  }
+}
+
+.dates {
+  display: grid;
   gap: var(--sl-size-200);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  sl-date-field,
+  sl-time-field {
+    inline-size: 100%;
+  }
 }
