@@ -3,7 +3,6 @@ import { Button } from '@sl-design-system/button';
 import { DateField } from '@sl-design-system/date-field';
 import { Dialog } from '@sl-design-system/dialog';
 import { Form, FormField } from '@sl-design-system/form';
-import { Icon } from '@sl-design-system/icon';
 import { Option } from '@sl-design-system/listbox';
 import { Select } from '@sl-design-system/select';
 import { TextArea } from '@sl-design-system/text-area';
@@ -20,7 +19,6 @@ export class DialogDemo extends DemoPage {
     'sl-dialog': Dialog,
     'sl-form': Form,
     'sl-form-field': FormField,
-    'sl-icon': Icon,
     'sl-option': Option,
     'sl-select': Select,
     'sl-text-area': TextArea,
@@ -72,7 +70,7 @@ export class DialogDemo extends DemoPage {
           </sl-button>
         `,
         {
-          hint: 'With disable-cancel, tapping outside and the back button do not close the dialog.',
+          hint: 'With closedby="none", tapping outside and the back button do not close the dialog.',
         },
       )}
 
@@ -135,17 +133,14 @@ export class DialogDemo extends DemoPage {
             <sl-text-area name="internalNote"></sl-text-area>
           </sl-form-field>
         </sl-form>
-        <sl-button aria-label="Cancel" slot="primary-actions" sl-dialog-close>
-          <span class="label-text">Cancel</span>
-          <sl-icon class="label-icon" name="xmark"></sl-icon>
-        </sl-button>
+        <sl-button slot="primary-actions" sl-dialog-cancel>Cancel</sl-button>
         <sl-button slot="primary-actions" variant="primary" sl-dialog-close>
           <span class="label-long">Report absence</span>
           <span class="label-short">Report</span>
         </sl-button>
       </sl-dialog>
 
-      <sl-dialog id="required" dialog-role="alertdialog" disable-cancel>
+      <sl-dialog id="required" dialog-role="alertdialog" closedby="none">
         <span slot="title">Leave the test?</span>
         <p>Your answers so far are saved, but the timer keeps running.</p>
         <sl-button

@@ -5638,16 +5638,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sl-design-system/shared@npm:^0.14.2":
-  version: 0.14.2
-  resolution: "@sl-design-system/shared@npm:0.14.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Fshared%2F0.14.2%2F87a4e58f3596f70dd887869964e094fd6f6d9ce4"
+"@sl-design-system/shared@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/dialog-example-impl-3df425/packages/components/shared::locator=demos-monorepo%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@sl-design-system/shared@portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/dialog-example-impl-3df425/packages/components/shared::locator=demos-monorepo%40workspace%3A."
   peerDependencies:
     "@floating-ui/dom": ^1.6.5
     "@open-wc/dedupe-mixin": ^2.0.1
     lit: ^3.1.4
-  checksum: 10c0/6a2b80eae090ce7a9e77a173a283e2fedceda2b76f821b6dfd38a1ae074b211bcc232b3b0dabad005bc047e400e58896005151bcc054e1bf4bf52858ed9e7b9b
   languageName: node
-  linkType: hard
+  linkType: soft
 
 "@sl-design-system/skeleton@npm:^1.1.2":
   version: 1.1.2
@@ -8365,7 +8364,7 @@ __metadata:
     "@sl-design-system/sanoma-learning": "npm:^2.0.0"
     "@sl-design-system/search-field": "npm:^1.0.2"
     "@sl-design-system/select": "npm:^2.4.2"
-    "@sl-design-system/shared": "npm:^0.14.2"
+    "@sl-design-system/shared": "portal:/Users/jeroen.zwartepoorte/Projects/components/.claude/worktrees/dialog-example-impl-3df425/packages/components/shared"
     "@sl-design-system/switch": "npm:^2.1.0"
     "@sl-design-system/tabs": "npm:^1.2.12"
     "@sl-design-system/tag": "npm:^1.0.1"
