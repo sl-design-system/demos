@@ -52,7 +52,7 @@ export class DialogServicePageComponent {
         title: 'Non-cancellable dialog',
         message: 'Non-cancellable dialog message',
       },
-      disableCancel: true,
+      closedBy: 'none',
       closeButton: false,
     });
   }
