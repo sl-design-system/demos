@@ -3,6 +3,7 @@ import { sassPlugin } from 'esbuild-sass-plugin';
 import vue from 'esbuild-plugin-vue-next';
 import fs from 'node:fs/promises';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,22 @@ dirname = path.dirname(filename),
 rootDir = path.resolve(dirname, '..'),
 outdir = path.resolve(rootDir, 'dist'),
 isWatch = process.argv.includes('--watch');
+
+const isCustomElement = (tag) => tag.startsWith('sl-');
+
+// esbuild-plugin-vue-next parses SFCs without `isCustomElement`, and since Vue 3.4
+// the template compiler reuses that AST. `sl-*` tags then compile to components,
+// and in `<script setup>` files named after their tag (e.g. sl-avatar.vue) the tag
+// resolves to the file itself and recurses forever. Pass the option to the parser
+// of the compiler-sfc instance the plugin uses.
+const require = createRequire(import.meta.url);
+const compilerSfc = createRequire(require.resolve('esbuild-plugin-vue-next'))('@vue/compiler-sfc');
+const parseSfc = compilerSfc.parse;
+compilerSfc.parse = (source, options = {}) =>
+  parseSfc(source, {
+    ...options,
+    templateParseOptions: { ...options.templateParseOptions, isCustomElement },
+  });
 
 const buildOptions = {
   entryPoints: [path.resolve(rootDir, 'src', 'main.ts')],
@@ -21,7 +38,7 @@ const buildOptions = {
   sourcemap: isWatch ? 'inline' : true,
   plugins: [
     sassPlugin(),
-    vue({ templateOptions: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('sl-') } } }),
+    vue({ templateOptions: { compilerOptions: { isCustomElement } } }),
   ],
 };
 
