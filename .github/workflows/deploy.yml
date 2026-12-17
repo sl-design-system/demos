@@ -136,6 +136,21 @@ jobs:
           echo "::error::Timed out waiting for deployment $JOB_ID to '$BRANCH' (last status: $STATUS)."
           exit 1
 
+      # Tells the comment job that this run deployed this app. Without it, the
+      # preview branch may still exist but serve the build of an earlier commit.
+      - name: Record successful deploy
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p deployed
+          echo "${{ steps.branch.outputs.name }}" > "deployed/${{ matrix.app }}"
+
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployed-${{ matrix.app }}
+          path: deployed/${{ matrix.app }}
+          retention-days: 1
+
   comment:
     if: always() && github.event_name == 'pull_request'
     needs: deploy
@@ -151,28 +166,44 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
 
+      # One marker per app that deployed in this run (none if all failed).
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: deployed-*
+          path: deployed
+          merge-multiple: true
+
       - name: Build comment body
         id: comment
         env:
           APP_ID: ${{ secrets.AWS_AMPLIFY_APP_ID_DEMOS }}
           PR: ${{ github.event.pull_request.number }}
-          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           DEFAULT_DOMAIN=$(aws amplify get-app --app-id "$APP_ID" --query 'app.defaultDomain' --output text)
 
           BODY="### 🕸 Preview deploys"
+          FAILED=false
           for APP in angular lit svelte vue; do
-            # Branches that don't exist yet failed their first deploy.
-            if aws amplify get-branch --app-id "$APP_ID" --branch-name "$APP-$PR" >/dev/null 2>&1; then
-              BODY="$BODY
-          - **${APP^}:** https://$APP-$PR.$DEFAULT_DOMAIN"
+            URL="https://$APP-$PR.$DEFAULT_DOMAIN"
+            if [ -f "deployed/$APP" ]; then
+              LINE="$URL"
+            elif aws amplify get-branch --app-id "$APP_ID" --branch-name "$APP-$PR" >/dev/null 2>&1; then
+              FAILED=true
+              LINE="❌ deploy failed; $URL still shows an earlier commit"
+            else
+              FAILED=true
+              LINE="❌ deploy failed"
             fi
+            BODY="$BODY
+          - **${APP^}:** $LINE"
           done
 
-          if [ "$DEPLOY_RESULT" != "success" ]; then
+          if [ "$FAILED" == "true" ]; then
             BODY="$BODY
 
-          ⚠️ Not all deploys succeeded, see the workflow run for details."
+          See the [workflow run]($RUN_URL) for details."
           fi
 
           {
