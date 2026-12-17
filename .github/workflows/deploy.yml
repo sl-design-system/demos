@@ -20,14 +20,15 @@ on:
 env:
   SLDS_PACKAGES_AUTH_TOKEN: ${{ secrets.SLDS_PACKAGES_AUTH_TOKEN }}
 
-permissions:
-  contents: read
-  id-token: write
-  pull-requests: write
+# Each job declares only the permissions it needs.
+permissions: {}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     name: Deploy ${{ matrix.app }}
     strategy:
       fail-fast: false
@@ -135,6 +136,9 @@ jobs:
     if: always() && github.event_name == 'pull_request'
     needs: deploy
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      pull-requests: write
     name: Comment preview links
     steps:
       - uses: aws-actions/configure-aws-credentials@v6

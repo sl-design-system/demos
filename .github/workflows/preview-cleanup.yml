@@ -21,15 +21,15 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: read
-  id-token: write
-  pull-requests: read
+# Each job declares only the permissions it needs.
+permissions: {}
 
 jobs:
   cleanup:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     name: Cleanup ${{ matrix.app }}-${{ github.event.pull_request.number }}
     strategy:
       fail-fast: false
@@ -64,6 +64,9 @@ jobs:
   sweep:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      pull-requests: read
     name: Sweep closed PR previews
     steps:
       - uses: aws-actions/configure-aws-credentials@v6
