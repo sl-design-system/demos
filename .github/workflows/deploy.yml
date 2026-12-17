@@ -79,10 +79,14 @@ jobs:
           APP_ID: ${{ secrets.AWS_AMPLIFY_APP_ID_DEMOS }}
           BRANCH: ${{ steps.branch.outputs.name }}
         run: |
-          if aws amplify get-branch --app-id "$APP_ID" --branch-name "$BRANCH" >/dev/null 2>&1; then
+          if ERROR=$(aws amplify get-branch --app-id "$APP_ID" --branch-name "$BRANCH" 2>&1 >/dev/null); then
             echo "Amplify branch '$BRANCH' already exists."
+          elif [[ "$ERROR" == *NotFoundException* ]]; then
+            aws amplify create-branch --app-id "$APP_ID" --branch-name "$BRANCH" >/dev/null
+            echo "Created Amplify branch '$BRANCH'."
           else
-            aws amplify create-branch --app-id "$APP_ID" --branch-name "$BRANCH"
+            echo "$ERROR" >&2
+            exit 1
           fi
 
       - name: Deploy to AWS Amplify
