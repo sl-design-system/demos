@@ -49,12 +49,6 @@ test.describe('sl-link accessibility', () => {
   });
 
   test('should have correct tab order', async ({ page, browserName }) => {
-    // WebKit on macOS skips links on Tab unless "Press Tab to highlight each item" is enabled.
-    test.skip(
-      browserName === 'webkit',
-      'WebKit does not tab to links by default',
-    );
-
     const activeElements = [
       'Internal link',
       'Back to accordion',
@@ -65,12 +59,20 @@ test.describe('sl-link accessibility', () => {
       'Focus me',
     ] as const;
 
+    // WebKit on macOS only moves focus to links with Alt+Tab by default.
+    const nextFocusKey = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+
     await page.getByRole('button', { name: 'Collapse navigation' }).click();
 
     for (const activeElement of activeElements) {
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(nextFocusKey);
       const focusedOn = await getFocusedElement(page);
-      expect(focusedOn?.replace(/\s+/g, ' ')).toBe(activeElement);
+      // Normalize whitespace; WebKit's innerText drops the space before the
+      // visually hidden "(opens in a new tab)" text.
+      const normalized = focusedOn
+        ?.replace(/\s*\(/g, ' (')
+        .replace(/\s+/g, ' ');
+      expect(normalized).toBe(activeElement);
     }
   });
 
@@ -129,24 +131,35 @@ test.describe('sl-link accessibility', () => {
     await expect(page).toHaveURL(/\/sl-link$/);
   });
 
-  test('should have a visible focus indicator', async ({ page }) => {
+  test('should have a visible focus indicator', async ({
+    page,
+    browserName,
+  }) => {
     await page.getByRole('button', { name: 'Collapse navigation' }).click();
+
+    // Focus via the keyboard so :focus-visible applies.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     const link = page.getByRole('link', { name: 'Internal link', exact: true });
-    await link.focus();
     await expect(link).toBeFocused();
 
+    // The focus ring is drawn on the slotted anchor; by default its outline is
+    // `transparent solid`, so also verify the color is not transparent.
     const outline = await link.evaluate((el) => {
-      const host = el.closest('sl-link') ?? el;
-      const anchorStyle = getComputedStyle(el);
-      const hostStyle = getComputedStyle(host);
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el);
+      const alpha = outlineColor
+        .match(/rgba?\(([^)]+)\)/)?.[1]
+        .split(/[\s,/]+/)[3];
       return {
-        anchor:
-          anchorStyle.outlineStyle !== 'none' &&
-          anchorStyle.outlineWidth !== '0px',
-        host:
-          hostStyle.outlineStyle !== 'none' && hostStyle.outlineWidth !== '0px',
+        style: outlineStyle,
+        width: parseFloat(outlineWidth),
+        transparent:
+          outlineColor === 'transparent' ||
+          (alpha !== undefined && parseFloat(alpha) === 0),
       };
     });
-    expect(outline.anchor || outline.host).toBe(true);
+
+    expect(outline.style).not.toBe('none');
+    expect(outline.width).toBeGreaterThan(0);
+    expect(outline.transparent).toBe(false);
   });
 });
