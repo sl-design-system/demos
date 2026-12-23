@@ -5468,6 +5468,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sl-design-system/link@npm:^0.0.4":
+  version: 0.0.4
+  resolution: "@sl-design-system/link@npm:0.0.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Flink%2F0.0.4%2Fa2b7806e4f081538cdf8d0c0dd05eeaadefb4753"
+  dependencies:
+    "@sl-design-system/icon": "npm:^1.4.5"
+  peerDependencies:
+    "@lit/localize": ^0.12.2
+    "@open-wc/scoped-elements": ^3.0.10
+    lit: ^3.3.3
+  checksum: 10c0/cdd31acacd00c21b657273324015ab2ecd5a9ba3da9555f50e3f7487b2350386613c7b7b19eb72d7f434dcadef1e1c81817e2688ddebf485e3bf058f84aa9e49
+  languageName: node
+  linkType: hard
+
 "@sl-design-system/listbox@npm:0.2.3":
   version: 0.2.3
   resolution: "@sl-design-system/listbox@npm:0.2.3::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40sl-design-system%2Flistbox%2F0.2.3%2F957604942e9328666f1747ec7c0e173fe0245d55"
@@ -8366,6 +8379,7 @@ __metadata:
     "@sl-design-system/icon": "npm:^1.4.6"
     "@sl-design-system/infotip": "npm:^0.1.2"
     "@sl-design-system/inline-message": "npm:^2.1.4"
+    "@sl-design-system/link": "npm:^0.0.4"
     "@sl-design-system/listbox": "npm:^0.2.3"
     "@sl-design-system/menu": "npm:^1.1.0"
     "@sl-design-system/message-dialog": "npm:^1.1.7"

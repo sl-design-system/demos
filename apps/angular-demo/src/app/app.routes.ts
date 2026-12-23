@@ -192,6 +192,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'sl-link',
+    loadComponent: () =>
+      import('./components/sl-link/sl-link.component').then(
+        (m) => m.LinkPageComponent,
+      ),
+  },
+  {
     path: 'sl-panel',
     loadComponent: () =>
       import('./components/sl-panel/sl-panel.component').then(
